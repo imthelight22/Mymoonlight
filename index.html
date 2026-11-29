@@ -82,7 +82,7 @@
             <p>｡꩜˚⋆ welcome to my moonlit corner ⋆˚꩜｡</p>
           </div>
 
-          <span class="art-credit">@light_o_o_o</span>
+          <span class="art-credit">moonlight</span>
         </div>
       </section>
 
@@ -93,6 +93,8 @@
         <span class="sea-icon">☾</span>
         <button class="nav-pill" data-tab="tos">꒰ terms of service ꒱</button>
         <span class="sea-icon">✦</span>
+        <button class="nav-pill" data-tab="posts">posts ✧</button>
+        <span class="sea-icon">☾</span>
       </nav>
 
       <!-- Main Two-Column Content Grid -->
@@ -112,7 +114,7 @@
             <!-- Bio Card -->
             <div class="bio-split">
               <div class="avatar-frame">
-                <img src="light.jpg" alt="Light's profile photo" class="avatar-img" />
+                <img src="light.png" alt="Light's profile photo" class="avatar-img" />
               </div>
 
               <div class="bio-intro">
@@ -170,6 +172,48 @@
               </ul>
             </div>
           </div>
+
+          <!-- TAB 3: POSTS (view everyone's posts / owner-only post form) -->
+          <div id="tab-posts" class="tab-panel">
+            <div class="name-row">
+              <div class="ribbon-box">
+                <span>✧ <strong>moonlit posts</strong> ✧</span>
+              </div>
+            </div>
+
+            <div class="sub-nav">
+              <button class="sub-pill active" data-sub="view" type="button">view posts</button>
+              <button class="sub-pill" data-sub="post" type="button">post</button>
+            </div>
+
+            <!-- Option 1: view posts -->
+            <section id="sub-view" class="sub-panel active">
+              <div id="post-list" class="post-list"></div>
+              <p id="post-empty" class="post-empty">no posts yet ☾</p>
+            </section>
+
+            <!-- Option 2: post (password protected) -->
+            <section id="sub-post" class="sub-panel">
+              <form id="gate" class="gate" autocomplete="off">
+                <label for="gate-input" class="greeting">☾ enter the password to post</label>
+                <input id="gate-input" class="field" type="password" inputmode="numeric" placeholder="password" />
+                <button class="btn-gold" type="submit">unlock</button>
+                <p id="gate-msg" class="form-msg" role="status"></p>
+              </form>
+
+              <form id="composer" class="composer" hidden>
+                <label for="post-text" class="greeting">✦ write something</label>
+                <textarea id="post-text" class="field" maxlength="1000" rows="5" placeholder="what's on your mind?"></textarea>
+                <input id="post-file" class="field" type="file" accept="image/*" aria-label="Add a photo" />
+                <img id="post-preview" class="post-preview" alt="Photo preview" hidden />
+                <div class="composer-actions">
+                  <button class="btn-gold" type="submit">publish</button>
+                  <button class="btn-ghost" id="lock-btn" type="button">lock</button>
+                </div>
+                <p id="compose-msg" class="form-msg" role="status"></p>
+              </form>
+            </section>
+          </div>
         </div>
 
         <!-- RIGHT COLUMN: MY TOOLS / SIDEBAR -->
@@ -208,7 +252,7 @@
             <div class="category-badge"> Socials</div>
             <ul class="tool-list social-list">
               <!-- EDIT HERE: Replace # with your real profile links -->
-              <li><a href="https://www.instagram.com/light_o_o_o/" target="_blank" rel="noopener noreferrer">Instagram</a> <span>(@light_o_o_o)</span></li>
+              <li><a href="https://www.instagram.com/moonlit_o_/" target="_blank" rel="noopener noreferrer">Instagram</a> <span>(@moonlit_o_)</span></li>
               <li><a href="https://www.tiktok.com/@lightningto_" target="_blank" rel="noopener noreferrer">TikTok</a> <span>(@lightningto_)</span></li>
               <li><a href="https://discordapp.com/users/1252587070698815550" target="_blank" rel="noopener noreferrer">Discord</a> <span>(@sweetgirl_shee)</span></li>
               <li><a href="https://www.facebook.com/lightforthenightt" target="_blank" rel="noopener noreferrer">Facebook</a> <span>(my links)</span></li>

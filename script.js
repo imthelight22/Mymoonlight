@@ -124,3 +124,187 @@ bgMusic?.addEventListener("pause", syncMusicButton);
     }
   });
 })();
+
+/* ---------- Posts: view posts / password-protected post form ----------
+   NOTE: posts are saved in this browser's localStorage, so they are only
+   visible on the device that made them. To show posts to every visitor you
+   need a small backend (e.g. Firebase/Supabase); only loadPosts/savePosts
+   below would need to change. */
+(function () {
+  const PASSWORD = "2007";
+  const STORE_KEY = "moonlit-posts-v1";
+  const MAX_IMG = 1000; // longest side in px, keeps photos small enough to store
+
+  const subPills = document.querySelectorAll(".sub-pill");
+  const subPanels = document.querySelectorAll(".sub-panel");
+  const list = document.getElementById("post-list");
+  const empty = document.getElementById("post-empty");
+  const gate = document.getElementById("gate");
+  const gateInput = document.getElementById("gate-input");
+  const gateMsg = document.getElementById("gate-msg");
+  const composer = document.getElementById("composer");
+  const textEl = document.getElementById("post-text");
+  const fileEl = document.getElementById("post-file");
+  const preview = document.getElementById("post-preview");
+  const composeMsg = document.getElementById("compose-msg");
+  const lockBtn = document.getElementById("lock-btn");
+  if (!list || !gate || !composer) return;
+
+  let unlocked = false;
+  let imageData = null;
+
+  /* storage (swap these two for a backend later) */
+  function loadPosts() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function savePosts(posts) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(posts)); return true; }
+    catch (e) { return false; }
+  }
+
+  function render() {
+    const posts = loadPosts();
+    list.replaceChildren();
+    empty.hidden = posts.length > 0;
+
+    posts.forEach((p) => {
+      const card = document.createElement("article");
+      card.className = "post";
+
+      if (p.img) {
+        const img = document.createElement("img");
+        img.src = p.img;
+        img.alt = "Post photo";
+        img.loading = "lazy";
+        card.append(img);
+      }
+      if (p.text) {
+        const t = document.createElement("p");
+        t.textContent = p.text; // textContent keeps posts from injecting HTML
+        card.append(t);
+      }
+
+      const foot = document.createElement("div");
+      foot.className = "post-foot";
+      const time = document.createElement("time");
+      time.textContent = new Date(p.ts).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+      foot.append(time);
+
+      if (unlocked) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-ghost btn-small";
+        del.textContent = "delete";
+        del.addEventListener("click", () => {
+          if (!confirm("Delete this post?")) return;
+          savePosts(loadPosts().filter((x) => x.id !== p.id));
+          render();
+        });
+        foot.append(del);
+      }
+
+      card.append(foot);
+      list.append(card);
+    });
+  }
+
+  function setSub(name) {
+    subPills.forEach((b) => b.classList.toggle("active", b.dataset.sub === name));
+    subPanels.forEach((s) => s.classList.toggle("active", s.id === `sub-${name}`));
+    if (name === "view") render();
+  }
+  subPills.forEach((b) => b.addEventListener("click", () => setSub(b.dataset.sub)));
+
+  function setLocked(isLocked) {
+    unlocked = !isLocked;
+    gate.hidden = unlocked;
+    composer.hidden = !unlocked;
+    gateInput.value = "";
+    gateMsg.textContent = "";
+    composeMsg.textContent = "";
+    render();
+  }
+
+  gate.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (gateInput.value.trim() === PASSWORD) {
+      setLocked(false);
+    } else {
+      gateMsg.textContent = "that's not the password ☾";
+      gateInput.value = "";
+      gateInput.focus();
+    }
+  });
+  lockBtn.addEventListener("click", () => setLocked(true));
+
+  /* photo: resize + compress before storing */
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const scale = Math.min(1, MAX_IMG / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.8));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  fileEl.addEventListener("change", async () => {
+    const file = fileEl.files[0];
+    imageData = null;
+    preview.hidden = true;
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      composeMsg.textContent = "please choose an image file";
+      fileEl.value = "";
+      return;
+    }
+    try {
+      imageData = await fileToDataUrl(file);
+      preview.src = imageData;
+      preview.hidden = false;
+      composeMsg.textContent = "";
+    } catch (err) {
+      composeMsg.textContent = "couldn't read that photo, try another";
+      fileEl.value = "";
+    }
+  });
+
+  composer.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!unlocked) return;
+    const text = textEl.value.trim();
+    if (!text && !imageData) {
+      composeMsg.textContent = "write something or add a photo first";
+      return;
+    }
+    const posts = loadPosts();
+    posts.unshift({ id: Date.now().toString(36), text, img: imageData, ts: Date.now() });
+    if (!savePosts(posts)) {
+      composeMsg.textContent = "couldn't save (storage is full). try a smaller photo or delete an old post";
+      return;
+    }
+    textEl.value = "";
+    fileEl.value = "";
+    imageData = null;
+    preview.hidden = true;
+    composeMsg.textContent = "";
+    setSub("view");
+  });
+
+  render();
+})();
