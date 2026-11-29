@@ -54,13 +54,32 @@ bgMusic?.addEventListener("pause", syncMusicButton);
 (function () {
   const vids = document.querySelectorAll(".banner-video");
   if (vids.length < 2) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Tell you in the browser console (F12) if the file can't be found/played
+  window.addEventListener("load", () => {
+    const v = vids[0];
+    if (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+      console.warn(
+        "moonbackground.mp4 could not be loaded. Check the file name (case-sensitive), " +
+        "that it sits next to index.html, and that it is a browser-friendly MP4 (H.264)."
+      );
+    }
+  });
+
+  // "Reduce motion" users get a still frame instead of a blank box
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    vids[0].classList.add("is-active");
+    vids[0].addEventListener("loadeddata", () => vids[0].pause(), { once: true });
+    return;
+  }
 
   const FADE = 1.5; // seconds; keep in sync with the CSS transition on .banner-video
   let active = 0;
   let swapping = false;
 
   vids[0].classList.add("is-active");
+  const first = vids[0].play();
+  if (first && first.catch) first.catch(() => {});
 
   function swap() {
     if (swapping) return;
